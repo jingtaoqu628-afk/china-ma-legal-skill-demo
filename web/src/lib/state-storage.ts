@@ -67,20 +67,28 @@ async function readStateFromBlob(): Promise<AppState | null> {
     return null;
   }
 
-  try {
-    const metadata = await head(blobPathname, {
-      token: process.env.BLOB_READ_WRITE_TOKEN,
-    });
-    const response = await fetch(metadata.url);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const metadata = await head(blobPathname, {
+        token: process.env.BLOB_READ_WRITE_TOKEN,
+      });
+      const response = await fetch(metadata.url);
 
-    if (!response.ok) {
-      return null;
+      if (!response.ok) {
+        return null;
+      }
+
+      return JSON.parse(await response.text()) as AppState;
+    } catch {
+      if (attempt === 2) {
+        return null;
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 150));
     }
-
-    return JSON.parse(await response.text()) as AppState;
-  } catch {
-    return null;
   }
+
+  return null;
 }
 
 async function writeStateToBlob(state: AppState) {
