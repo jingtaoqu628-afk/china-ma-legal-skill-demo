@@ -4,8 +4,14 @@ import { resolve } from "node:path";
 
 import type { ReferenceDocument, SkillBundle, SkillOverview } from "@/lib/types";
 
-const projectRoot = resolve(process.cwd(), "..");
-const bundledSkillRoot = resolve(projectRoot, "china-ma-legal");
+const bundledSkillCandidates = [
+  resolve(process.cwd(), "china-ma-legal-bundled"),
+  resolve(process.cwd(), "china-ma-legal"),
+  resolve(process.cwd(), "..", "china-ma-legal"),
+];
+const bundledSkillRoot =
+  bundledSkillCandidates.find((root) => existsSync(resolve(root, "SKILL.md"))) ||
+  bundledSkillCandidates[0];
 const externalSkillRoot = resolve(homedir(), ".codex/skills/contract-review");
 const activeSkillRoot = existsSync(resolve(externalSkillRoot, "skill.md"))
   ? externalSkillRoot

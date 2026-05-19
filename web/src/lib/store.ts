@@ -10,7 +10,20 @@ import type {
   WorkspaceDetail,
 } from "@/lib/types";
 
-const dataDir = resolve(process.cwd(), ".data");
+function getDataDir() {
+  if (process.env.MA_LEGAL_DATA_DIR) {
+    return process.env.MA_LEGAL_DATA_DIR;
+  }
+
+  // Vercel serverless: project dir is read-only; /tmp is writable per instance.
+  if (process.env.VERCEL) {
+    return resolve("/tmp", "china-ma-legal");
+  }
+
+  return resolve(process.cwd(), ".data");
+}
+
+const dataDir = getDataDir();
 const statePath = resolve(dataDir, "state.json");
 
 const emptyState: AppState = {

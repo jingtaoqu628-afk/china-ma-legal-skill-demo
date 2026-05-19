@@ -1,5 +1,11 @@
 # OS
 .DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor
+*.swp
+*~
 
 # Cursor local settings
 .cursor/
@@ -10,6 +16,7 @@ web/.next/
 web/out/
 web/.vercel/
 web/.data/
+web/china-ma-legal-bundled/
 web/*.tsbuildinfo
 web/next-env.d.ts
 
