@@ -2,11 +2,15 @@ import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 
 const webRoot = resolve(import.meta.dirname, "..");
-const source = resolve(webRoot, "..", "china-ma-legal");
+const sourceCandidates = [
+  resolve(webRoot, "china-ma-legal"),
+  resolve(webRoot, "..", "china-ma-legal"),
+];
+const source = sourceCandidates.find((dir) => existsSync(resolve(dir, "SKILL.md")));
 const target = resolve(webRoot, "china-ma-legal-bundled");
 
-if (!existsSync(resolve(source, "SKILL.md"))) {
-  console.warn("[bundle-skill] 未找到 ../china-ma-legal，跳过复制");
+if (!source) {
+  console.warn("[bundle-skill] 未找到 china-ma-legal skill 目录，跳过复制");
   process.exit(0);
 }
 
