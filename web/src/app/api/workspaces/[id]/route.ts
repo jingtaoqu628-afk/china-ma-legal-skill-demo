@@ -7,7 +7,7 @@ export async function GET(
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
-  const detail = getWorkspaceDetail(id);
+  const detail = await getWorkspaceDetail(id);
 
   if (!detail) {
     return NextResponse.json({ error: "工作区不存在" }, { status: 404 });
@@ -21,7 +21,7 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
-  const workspaces = deleteWorkspace(id);
+  const workspaces = await deleteWorkspace(id);
 
   return NextResponse.json({ workspaces });
 }

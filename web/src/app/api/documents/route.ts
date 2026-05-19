@@ -25,7 +25,7 @@ export async function POST(request: Request) {
         );
       }
 
-      const detail = createWorkspaceDocument({
+      const detail = await createWorkspaceDocument({
         text: parsed.text,
         name: parsed.name,
         fileType: parsed.fileType,
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     }
 
     const parsed = parsePastedText(body.text, body.name);
-    const detail = createWorkspaceDocument({
+    const detail = await createWorkspaceDocument({
       text: parsed.text,
       name: parsed.name,
       fileType: parsed.fileType,

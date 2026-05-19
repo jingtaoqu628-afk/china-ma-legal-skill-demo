@@ -16,13 +16,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "缺少工作区或追问内容" }, { status: 400 });
     }
 
-    const workspace = getWorkspace(body.workspaceId);
+    const workspace = await getWorkspace(body.workspaceId);
 
     if (!workspace) {
       return NextResponse.json({ error: "工作区不存在" }, { status: 404 });
     }
 
-    const analysis = getLatestAnalysisForWorkspace(body.workspaceId);
+    const analysis = await getLatestAnalysisForWorkspace(body.workspaceId);
     const mode = selectInteractionMode({
       question: body.question,
       hasUploadedFile: false,
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
             mode,
           });
 
-    const detail = appendWorkspaceMessage({
+    const detail = await appendWorkspaceMessage({
       workspaceId: body.workspaceId,
       question: body.question,
       answer,

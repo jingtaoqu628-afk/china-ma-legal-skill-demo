@@ -7,7 +7,7 @@ export async function GET(
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
-  const state = readState();
+  const state = await readState();
   const document = state.documents.find((item) => item.id === id);
 
   if (!document) {

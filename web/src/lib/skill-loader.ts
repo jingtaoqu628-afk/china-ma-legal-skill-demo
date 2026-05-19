@@ -8,7 +8,7 @@ const bundledSkillCandidates = [
   resolve(process.cwd(), "china-ma-legal-bundled"),
   resolve(process.cwd(), "china-ma-legal"),
   resolve(process.cwd(), "..", "china-ma-legal"),
-];
+].filter((root, index, list) => list.indexOf(root) === index);
 const bundledSkillRoot =
   bundledSkillCandidates.find((root) => existsSync(resolve(root, "SKILL.md"))) ||
   bundledSkillCandidates[0];

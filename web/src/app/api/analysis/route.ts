@@ -19,7 +19,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "缺少 workspaceId" }, { status: 400 });
     }
 
-    if (!getWorkspace(body.workspaceId)) {
+    if (!(await getWorkspace(body.workspaceId))) {
       return NextResponse.json({ error: "工作区不存在" }, { status: 404 });
     }
 
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "缺少 documentId" }, { status: 400 });
     }
 
-    const document = getDocument(body.documentId);
+    const document = await getDocument(body.documentId);
     const text = document?.extractedText || body.documentText || "";
 
     if (!text.trim()) {
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
       documentName: document?.name || body.documentId,
     });
 
-    const detail = saveWorkspaceAnalysis({
+    const detail = await saveWorkspaceAnalysis({
       workspaceId: body.workspaceId,
       documentId: document?.id || "",
       analysis,

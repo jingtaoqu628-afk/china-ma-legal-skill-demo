@@ -14,7 +14,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "缺少 workspaceId" }, { status: 400 });
     }
 
-    const analysis = getLatestAnalysisForWorkspace(workspaceId);
+    const analysis = await getLatestAnalysisForWorkspace(workspaceId);
 
     if (!analysis?.deliverables) {
       return NextResponse.json(

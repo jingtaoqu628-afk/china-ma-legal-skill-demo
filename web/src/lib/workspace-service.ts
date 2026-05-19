@@ -61,14 +61,14 @@ function buildInitialAssistantReply(analysis: AnalysisDraft) {
   return buildInitialAnalysisReply(analysis);
 }
 
-export function createWorkspaceDocument(params: {
+export async function createWorkspaceDocument(params: {
   text: string;
   name: string;
   fileType: DocumentFileType;
   sourceType: DocumentSourceType;
   workspaceId?: string;
-}): WorkspaceDetail {
-  const state = readState();
+}): Promise<WorkspaceDetail> {
+  const state = await readState();
   const timestamp = nowIso();
   const workspace =
     state.workspaces.find((item) => item.id === params.workspaceId) ||
@@ -109,13 +109,13 @@ export function createWorkspaceDocument(params: {
     summary: "已保存材料，待开始审阅。",
   };
 
-  writeState(state);
+  await writeState(state);
 
-  return getWorkspaceDetail(workspace.id)!;
+  return (await getWorkspaceDetail(workspace.id))!;
 }
 
-export function createEmptyWorkspace(title = "新建合同审阅"): WorkspaceDetail {
-  const state = readState();
+export async function createEmptyWorkspace(title = "新建合同审阅"): Promise<WorkspaceDetail> {
+  const state = await readState();
   const timestamp = nowIso();
   const workspace = {
     id: randomUUID(),
@@ -127,18 +127,18 @@ export function createEmptyWorkspace(title = "新建合同审阅"): WorkspaceDet
   } satisfies Workspace;
 
   state.workspaces.unshift(workspace);
-  writeState(state);
+  await writeState(state);
 
-  return getWorkspaceDetail(workspace.id)!;
+  return (await getWorkspaceDetail(workspace.id))!;
 }
 
-export function saveWorkspaceAnalysis(params: {
+export async function saveWorkspaceAnalysis(params: {
   workspaceId: string;
   documentId: string;
   analysis: AnalysisDraft;
   requestNote?: string;
-}): WorkspaceDetail {
-  const state = readState();
+}): Promise<WorkspaceDetail> {
+  const state = await readState();
   const workspaceIndex = state.workspaces.findIndex((item) => item.id === params.workspaceId);
 
   if (workspaceIndex < 0) {
@@ -197,19 +197,19 @@ export function saveWorkspaceAnalysis(params: {
     updatedAt: assistantMessageAt,
   };
 
-  writeState(state);
+  await writeState(state);
 
-  return getWorkspaceDetail(params.workspaceId)!;
+  return (await getWorkspaceDetail(params.workspaceId))!;
 }
 
-export function appendWorkspaceMessage(params: {
+export async function appendWorkspaceMessage(params: {
   workspaceId: string;
   question: string;
   answer: string;
   documentId?: string;
   analysisRunId?: string;
-}): WorkspaceDetail {
-  const state = readState();
+}): Promise<WorkspaceDetail> {
+  const state = await readState();
   const workspaceIndex = state.workspaces.findIndex((item) => item.id === params.workspaceId);
 
   if (workspaceIndex < 0) {
@@ -236,7 +236,7 @@ export function appendWorkspaceMessage(params: {
     updatedAt: assistantMessageAt,
   };
 
-  writeState(state);
+  await writeState(state);
 
-  return getWorkspaceDetail(params.workspaceId)!;
+  return (await getWorkspaceDetail(params.workspaceId))!;
 }

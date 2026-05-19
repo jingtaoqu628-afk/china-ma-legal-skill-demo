@@ -1,6 +1,3 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
-
 import type {
   AnalysisRun,
   AppState,
@@ -9,39 +6,7 @@ import type {
   Workspace,
   WorkspaceDetail,
 } from "@/lib/types";
-
-function getDataDir() {
-  if (process.env.MA_LEGAL_DATA_DIR) {
-    return process.env.MA_LEGAL_DATA_DIR;
-  }
-
-  // Vercel serverless: project dir is read-only; /tmp is writable per instance.
-  if (process.env.VERCEL) {
-    return resolve("/tmp", "china-ma-legal");
-  }
-
-  return resolve(process.cwd(), ".data");
-}
-
-const dataDir = getDataDir();
-const statePath = resolve(dataDir, "state.json");
-
-const emptyState: AppState = {
-  workspaces: [],
-  documents: [],
-  analyses: [],
-  messages: [],
-};
-
-function ensureStateFile() {
-  if (!existsSync(dataDir)) {
-    mkdirSync(dataDir, { recursive: true });
-  }
-
-  if (!existsSync(statePath)) {
-    writeFileSync(statePath, JSON.stringify(emptyState, null, 2));
-  }
-}
+import { loadAppState, saveAppState } from "@/lib/state-storage";
 
 function sortByUpdated<T extends { updatedAt?: string; createdAt?: string }>(items: T[]) {
   return [...items].sort((left, right) => {
@@ -68,36 +33,30 @@ export function sortMessagesChronologically(messages: Message[]) {
   });
 }
 
-export function readState(): AppState {
-  ensureStateFile();
-  const raw = readFileSync(statePath, "utf8");
-
-  try {
-    return JSON.parse(raw) as AppState;
-  } catch {
-    writeFileSync(statePath, JSON.stringify(emptyState, null, 2));
-    return emptyState;
-  }
+export async function readState(): Promise<AppState> {
+  return loadAppState();
 }
 
-export function writeState(state: AppState) {
-  ensureStateFile();
-  writeFileSync(statePath, JSON.stringify(state, null, 2));
+export async function writeState(state: AppState) {
+  await saveAppState(state);
 }
 
-export function listWorkspaces() {
-  return sortByUpdated(readState().workspaces);
+export async function listWorkspaces() {
+  return sortByUpdated((await readState()).workspaces);
 }
 
-export function createWorkspace(workspace: Workspace) {
-  const state = readState();
+export async function createWorkspace(workspace: Workspace) {
+  const state = await readState();
   state.workspaces.unshift(workspace);
-  writeState(state);
+  await writeState(state);
   return workspace;
 }
 
-export function updateWorkspace(workspaceId: string, updater: (workspace: Workspace) => Workspace) {
-  const state = readState();
+export async function updateWorkspace(
+  workspaceId: string,
+  updater: (workspace: Workspace) => Workspace,
+) {
+  const state = await readState();
   const index = state.workspaces.findIndex((workspace) => workspace.id === workspaceId);
 
   if (index < 0) {
@@ -105,41 +64,41 @@ export function updateWorkspace(workspaceId: string, updater: (workspace: Worksp
   }
 
   state.workspaces[index] = updater(state.workspaces[index]);
-  writeState(state);
+  await writeState(state);
   return state.workspaces[index];
 }
 
-export function createDocument(document: StoredDocument) {
-  const state = readState();
+export async function createDocument(document: StoredDocument) {
+  const state = await readState();
   state.documents.unshift(document);
-  writeState(state);
+  await writeState(state);
   return document;
 }
 
-export function getDocument(documentId: string) {
-  return readState().documents.find((document) => document.id === documentId);
+export async function getDocument(documentId: string) {
+  return (await readState()).documents.find((document) => document.id === documentId);
 }
 
-export function createAnalysisRun(run: AnalysisRun) {
-  const state = readState();
+export async function createAnalysisRun(run: AnalysisRun) {
+  const state = await readState();
   state.analyses.unshift(run);
-  writeState(state);
+  await writeState(state);
   return run;
 }
 
-export function createMessage(message: Message) {
-  const state = readState();
+export async function createMessage(message: Message) {
+  const state = await readState();
   state.messages.unshift(message);
-  writeState(state);
+  await writeState(state);
   return message;
 }
 
-export function getWorkspace(workspaceId: string) {
-  return readState().workspaces.find((workspace) => workspace.id === workspaceId);
+export async function getWorkspace(workspaceId: string) {
+  return (await readState()).workspaces.find((workspace) => workspace.id === workspaceId);
 }
 
-export function deleteWorkspace(workspaceId: string) {
-  const state = readState();
+export async function deleteWorkspace(workspaceId: string) {
+  const state = await readState();
   const exists = state.workspaces.some((workspace) => workspace.id === workspaceId);
 
   if (!exists) {
@@ -150,17 +109,17 @@ export function deleteWorkspace(workspaceId: string) {
   state.documents = state.documents.filter((document) => document.workspaceId !== workspaceId);
   state.analyses = state.analyses.filter((analysis) => analysis.workspaceId !== workspaceId);
   state.messages = state.messages.filter((message) => message.workspaceId !== workspaceId);
-  writeState(state);
+  await writeState(state);
 
   return listWorkspaces();
 }
 
-export function getLatestAnalysisForWorkspace(workspaceId: string) {
-  return readState().analyses.find((analysis) => analysis.workspaceId === workspaceId);
+export async function getLatestAnalysisForWorkspace(workspaceId: string) {
+  return (await readState()).analyses.find((analysis) => analysis.workspaceId === workspaceId);
 }
 
-export function getWorkspaceDetail(workspaceId: string): WorkspaceDetail | null {
-  const state = readState();
+export async function getWorkspaceDetail(workspaceId: string): Promise<WorkspaceDetail | null> {
+  const state = await readState();
   const workspace = state.workspaces.find((item) => item.id === workspaceId);
 
   if (!workspace) {
