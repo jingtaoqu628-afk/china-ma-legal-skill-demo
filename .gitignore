@@ -1,0 +1,23 @@
+# OS
+.DS_Store
+
+# Cursor local settings
+.cursor/
+
+# Next.js app (web/)
+web/node_modules/
+web/.next/
+web/out/
+web/.vercel/
+web/.data/
+web/*.tsbuildinfo
+web/next-env.d.ts
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
